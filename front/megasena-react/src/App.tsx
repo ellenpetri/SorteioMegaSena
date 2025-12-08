@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { useState } from "react";
+import { RefreshCw } from "lucide-react";
 
 export default function App() {
   const [numbers, setNumbers] = useState<number[]>([]);
@@ -11,31 +11,16 @@ export default function App() {
     setError(null);
 
     try {
-      const res = await fetch('https://localhost:7119/api/MegaSena/sortear', { method: 'GET' });
-
-      if (!res.ok) {
-        throw new Error(`Erro HTTP ${res.status}`);
-      }
-
+      const res = await fetch("https://localhost:7119/api/MegaSena/sortear", { method: "GET" });
+      if (!res.ok) throw new Error(`Erro HTTP ${res.status}`);
       const data = await res.json();
+      if (!Array.isArray(data)) throw new Error("Resposta inválida da API");
 
-      if (!Array.isArray(data)) {
-        throw new Error('Resposta inválida da API');
-      }
-
-      const parsed: number[] = data
-        .map((v: any) => Number(v))
-        .filter((n: number) => !Number.isNaN(n))
-        .sort((a, b) => a - b);
-
-      if (parsed.length !== 6) {
-        setError('API retornou quantidade de números inesperada');
-      }
-
+      const parsed = data.map((v: any) => Number(v)).filter((n: number) => !Number.isNaN(n)).sort((a, b) => a - b);
       setNumbers(parsed);
+      if (parsed.length !== 6) setError("Quantidade de números inesperada");
     } catch (err: any) {
-      console.error('Erro ao buscar números:', err);
-      setError(err?.message ?? 'Erro ao chamar API');
+      setError(err?.message ?? "Erro ao chamar API");
       setNumbers([]);
     } finally {
       setLoading(false);
@@ -43,47 +28,54 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12 max-w-2xl w-full">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-6">
+      <div className="w-full max-w-3xl bg-white rounded-2xl shadow-2xl p-8 md:p-12">
         <div className="text-center mb-8">
-          <h1 className="text-slate-800 mb-2">Gerador Mega Sena</h1>
-          <p className="text-slate-600">Gere seus números de forma aleatória</p>
+          <h1 className="text-2xl md:text-3xl font-semibold text-slate-800">Gerador Mega Sena</h1>
+          <p className="text-sm md:text-base text-slate-500 mt-2">Gere seus números de forma aleatória</p>
         </div>
 
         {numbers.length > 0 && (
           <div className="mb-8">
-            <div className="grid grid-cols-3 md:grid-cols-6 gap-4 mb-6">
-              {numbers.map((num, index) => (
-                <div
-                  key={index}
-                  className="aspect-square bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg"
-                >
-                  <span className="text-white text-3xl md:text-4xl font-bold">
-                    {num.toString().padStart(2, '0')}
-                  </span>
-                </div>
-              ))}
+            <div className="flex justify-center">
+              <div className="grid grid-cols-3 md:grid-cols-6 gap-4">
+                {numbers.map((num, idx) => (
+                  <div
+                    key={idx}
+                    className="w-20 h-20 md:w-24 md:h-24 rounded-xl flex items-center justify-center shadow-md transform transition-all duration-150 hover:-translate-y-1"
+                  >
+                    <div className="w-full h-full flex items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white text-2xl md:text-3xl font-extrabold">
+                      {num.toString().padStart(2, "0")}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         )}
 
         {error && (
-          <div className="mb-4 text-center text-sm text-red-600">
-            {error}
+          <div className="mb-4 text-center">
+            <span className="text-sm text-red-600">{error}</span>
           </div>
         )}
 
-        <button
-          onClick={fetchFromApi}
-          disabled={loading}
-          className="w-full bg-slate-800 hover:bg-slate-900 text-white py-4 px-6 rounded-xl transition-colors duration-200 flex items-center justify-center gap-3 shadow-lg disabled:opacity-60"
-        >
-          <RefreshCw className="w-5 h-5" />
-          <span>{loading ? 'Carregando...' : numbers.length > 0 ? 'Gerar Novos Números' : 'Gerar Números'}</span>
-        </button>
+        <div className="mb-4">
+          <button
+            onClick={fetchFromApi}
+            disabled={loading}
+            className="w-full flex items-center justify-center gap-3 bg-slate-800 hover:bg-slate-900 text-white py-4 px-6 rounded-xl shadow-lg transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            aria-label="Gerar números"
+          >
+            <span className="flex items-center">
+              <RefreshCw className="w-5 h-5" />
+            </span>
+            <span className="font-medium">{loading ? "Carregando..." : numbers.length > 0 ? "Gerar Novos Números" : "Gerar Números"}</span>
+          </button>
+        </div>
 
-        <p className="text-slate-500 text-sm text-center mt-6">
-          Os números são obtidos da sua API .NET
+        <p className="text-center text-sm text-slate-500">
+          Os números são obtidos da sua API .NET e gerados entre <span className="font-medium">01</span> e <span className="font-medium">60</span>
         </p>
       </div>
     </div>
