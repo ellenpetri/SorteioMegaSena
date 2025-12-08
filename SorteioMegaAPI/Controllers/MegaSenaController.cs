@@ -4,10 +4,10 @@ using SorteioMegaAPI.Service;
 namespace SorteioMegaAPI.Controllers
 {
     [ApiController]
-    [Route("[controller]")]
-    public class WeatherForecastController : ControllerBase
+    [Route("api/[controller]")]
+    public class MegaSenaController : ControllerBase
     {
-        [HttpGet(Name = "Sortear")]
+        [HttpGet("sortear")]
         public IActionResult Get()
         {
             try
