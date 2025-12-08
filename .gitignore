@@ -48,3 +48,5 @@ secrets.json
 ## Outros
 Thumbs.db
 Desktop.ini
+
+*node_modules/
