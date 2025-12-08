@@ -1,0 +1,50 @@
+## Compilação
+bin/
+obj/
+out/
+
+## Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.userprefs
+*.csproj.user
+
+## Logs
+*.log
+
+## Pacotes e cache
+packages/
+*.nupkg
+*.snupkg
+.nuget/
+
+## Build do ASP.NET
+wwwroot/build/
+wwwroot/dist/
+
+## Publicações
+PublishProfiles/
+*.pubxml
+*.publishsettings
+
+## Temp / Cache
+*.tmp
+*.temp
+*.cache
+*.db
+*.db-shm
+*.db-wal
+
+## Diretórios de IDE
+.idea/
+*.iml
+
+## Arquivos de configuração sensíveis
+appsettings.Development.json
+secrets.json
+
+## Outros
+Thumbs.db
+Desktop.ini
