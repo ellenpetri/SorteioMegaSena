@@ -1,9 +1,7 @@
 var builder = WebApplication.CreateBuilder(args);
 
-// Controllers da API
 builder.Services.AddControllers();
 
-// Swagger / OpenAPI
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
