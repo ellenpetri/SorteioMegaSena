@@ -1,69 +1,52 @@
 ﻿namespace SorteioMegaAPI.Service;
 
-using OfficeOpenXml;
+using System.Text.Json;
 
+// Mantido o nome da classe por compatibilidade, mas o histórico agora vem de uma API JSON:
+// o endpoint de download do Excel da Caixa passou a responder 404.
 public class ExcelMegaSenaService
 {
+    private const string UrlHistorico = "https://loteriascaixa-api.herokuapp.com/api/megasena";
+
     public static byte[] Baixar()
     {
-        string url = "https://servicebus2.caixa.gov.br/portaldeloterias/api/resultados/download?modalidade=Mega-Sena";
-        byte[] bytes = [];
-
         try
         {
-            using HttpClient http = new();
-            bytes = http.GetByteArrayAsync(url).Result;
+            using HttpClient http = new() { Timeout = TimeSpan.FromSeconds(60) };
+            return http.GetByteArrayAsync(UrlHistorico).Result;
         }
         catch (Exception ex)
         {
-
-            throw new Exception("Erro ao baixar o arquivo Excel: " + ex.Message);
+            throw new Exception("Erro ao baixar o histórico de sorteios: " + ex.Message);
         }
-
-        return bytes;
     }
 
     public static List<string> CaptarInformacoes(byte[] bytes)
     {
-        EPPlusLicense epplusLicence = new();
-        epplusLicence.SetNonCommercialPersonal("Usuário");
-
         List<string> historico = [];
 
         try
         {
-            using MemoryStream ms = new(bytes);
-            using ExcelPackage pkg = new(ms);
+            using JsonDocument doc = JsonDocument.Parse(bytes);
 
-            ExcelWorksheet ws = pkg.Workbook.Worksheets[0];
-            int ultimaLinha = ws.Dimension.End.Row;
-
-            for (int i = 2; i <= ultimaLinha; i++)
+            foreach (JsonElement concurso in doc.RootElement.EnumerateArray())
             {
-                int[] nums = new int[6];
-
-                try
-                {
-                    if (!int.TryParse(ws.Cells[$"C{i}"].Text, out nums[0]) ||
-                    !int.TryParse(ws.Cells[$"D{i}"].Text, out nums[1]) ||
-                    !int.TryParse(ws.Cells[$"E{i}"].Text, out nums[2]) ||
-                    !int.TryParse(ws.Cells[$"F{i}"].Text, out nums[3]) ||
-                    !int.TryParse(ws.Cells[$"G{i}"].Text, out nums[4]) ||
-                    !int.TryParse(ws.Cells[$"H{i}"].Text, out nums[5]))
-                        continue;
-
-                    Array.Sort(nums);
-                    historico.Add(string.Join("-", nums.Select(n => n.ToString("00"))));
-                }
-                catch
-                {
+                if (!concurso.TryGetProperty("dezenas", out JsonElement dezenas))
                     continue;
-                }
+
+                int[] nums = [.. dezenas.EnumerateArray()
+                    .Select(d => int.TryParse(d.GetString(), out int n) ? n : -1)];
+
+                if (nums.Length != 6 || nums.Any(n => n < 1 || n > 60))
+                    continue;
+
+                Array.Sort(nums);
+                historico.Add(string.Join("-", nums.Select(n => n.ToString("00"))));
             }
         }
         catch (Exception)
         {
-            throw new Exception("Erro ao processar o arquivo Excel.");
+            throw new Exception("Erro ao processar o histórico de sorteios.");
         }
 
         if (historico.Count == 0)

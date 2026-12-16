@@ -1,6 +1,11 @@
 @SorteioMegaAPI_HostAddress = http://localhost:5234
 
-GET {{SorteioMegaAPI_HostAddress}}/weatherforecast/
+### Um jogo aleatório
+GET {{SorteioMegaAPI_HostAddress}}/api/MegaSena/sortear
+Accept: application/json
+
+### Cinco jogos usando as dezenas mais sorteadas
+GET {{SorteioMegaAPI_HostAddress}}/api/MegaSena/sortear?quantidade=5&maisSorteadas=true
 Accept: application/json
 
 ###
