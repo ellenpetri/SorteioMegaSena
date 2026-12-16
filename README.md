@@ -36,15 +36,15 @@ Escolha quantos jogos quer gerar de uma vez: de **1 a 50**.
 
 ### 3. Como montar os jogos
 
-Cada modo aparece como um cartão. Abaixo dos cartões, a tela explica como funciona o modo escolhido.
+Cada modo aparece como um cartão, em ordem alfabética. Abaixo dos cartões, a tela explica como funciona o modo escolhido.
 
 | Modo | O que faz |
 |---|---|
 | **Aleatório** | Números escolhidos totalmente ao acaso, entre todos de 01 a 60, como a Surpresinha da Caixa. Nenhum número tem preferência. |
-| **Mais sorteadas** | Usa só os **20 números que mais saíram** na história da Mega-Sena. O sistema conta quantas vezes cada número já saiu em todos os sorteios, separa os 20 que mais apareceram e sorteia os números do seu jogo só entre esses 20. Depois de gerar, a lista desses 20 números aparece abaixo dos jogos. |
 | **Dezenas atrasadas** | Usa os **20 números que estão há mais concursos sem sair**. O sistema vê, para cada número, há quantos concursos ele não sai, separa os 20 que estão há mais tempo sem aparecer e sorteia os números do seu jogo só entre esses 20. Depois de gerar, a lista desses 20 números aparece abaixo dos jogos. |
-| **Pares frequentes** | Junta números que costumam **sair juntos no mesmo sorteio**. O sistema conta quantas vezes cada dupla de números saiu no mesmo sorteio. O jogo começa com um dos 20 números que mais saíram (ou com os seus números da sorte, se você escolheu algum); depois, cada número seguinte é escolhido entre os 3 que mais vezes saíram junto com os que já estão no jogo, até completar a quantidade de números pedida. |
 | **Fugir dos populares** | Evita datas, sequências e desenhos que **muita gente joga**. Quando um jogo assim é sorteado, o prêmio é dividido entre mais ganhadores. O modo sorteia os números ao acaso, mas só aceita jogos que: têm pelo menos metade dos números acima de 31 (fora das datas de aniversário); não têm 3 números seguidos; não têm mais da metade dos números na mesma linha do volante (como todos entre 21 e 30); não têm mais da metade na mesma coluna do volante, ou seja, com o mesmo final (como 05, 15 e 25); e não têm mais da metade múltiplos de 5. |
+| **Mais sorteadas** | Usa só os **20 números que mais saíram** na história da Mega-Sena. O sistema conta quantas vezes cada número já saiu em todos os sorteios, separa os 20 que mais apareceram e sorteia os números do seu jogo só entre esses 20. Depois de gerar, a lista desses 20 números aparece abaixo dos jogos. |
+| **Pares frequentes** | Junta números que costumam **sair juntos no mesmo sorteio**. O sistema conta quantas vezes cada dupla de números saiu no mesmo sorteio. O jogo começa com um dos 20 números que mais saíram (ou com os seus números da sorte, se você escolheu algum); depois, cada número seguinte é escolhido entre os 3 que mais vezes saíram junto com os que já estão no jogo, até completar a quantidade de números pedida. |
 
 Em todos os modos:
 
@@ -58,7 +58,7 @@ Com muitas dezenas por jogo, pode não existir a quantidade de jogos pedida que 
 
 ### 4. Números da sorte (opcional)
 
-Abra **Números da sorte** e marque, no volante, os números que você quer em **todos** os jogos (por exemplo, 07 e 13). O sistema completa o resto de cada jogo usando o modo escolhido. Dá para marcar até um número a menos que as dezenas por jogo: em jogos de 6 dezenas, até 5 números da sorte.
+Logo abaixo dos modos fica o cartão amarelo **Números da sorte**. Marque, no volante, os números que você quer em **todos** os jogos (por exemplo, 07 e 13). O sistema completa o resto de cada jogo usando o modo escolhido. Dá para marcar até um número a menos que as dezenas por jogo: em jogos de 6 dezenas, até 5 números da sorte.
 
 Nos jogos gerados, os números da sorte aparecem em amarelo. Se os números escolhidos não combinarem com o modo (por exemplo, marcar 14, 15 e 16 no modo "Fugir dos populares", que não aceita 3 números seguidos), a tela avisa que não foi possível montar os jogos.
 

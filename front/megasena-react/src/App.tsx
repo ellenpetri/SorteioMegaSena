@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Copy, Minus, Plus, RefreshCw } from "lucide-react";
+import { Check, Clover, Copy, Minus, Plus, RefreshCw } from "lucide-react";
 
 const API_URL = "https://localhost:7119/api/MegaSena/sortear";
 const QUANTIDADE_MAXIMA = 50;
@@ -79,6 +79,9 @@ const MODOS: InfoModo[] = [
       "A chance de acertar é a mesma de qualquer outro jogo. A diferença é que, se você acertar, tende a dividir o prêmio com menos pessoas.",
   },
 ];
+
+// Os cartões aparecem em ordem alfabética do título, independentemente da ordem da lista acima.
+MODOS.sort((a, b) => a.titulo.localeCompare(b.titulo, "pt-BR"));
 
 type RespostaSorteio = {
   jogos: number[][];
@@ -246,21 +249,24 @@ function NumerosDaSorte({ fixos, maximo, onChange }: NumerosDaSorteProps) {
   }
 
   return (
-    <details className="rounded-xl border border-slate-200 p-4">
-      <summary className="cursor-pointer text-sm font-medium text-slate-700">
-        Números da sorte{" "}
-        <span className="font-normal text-slate-500">
-          {fixos.length > 0 ? `(${fixos.map(formatar).join(" ")})` : "(opcional)"}
+    <section aria-labelledby="numeros-da-sorte" className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-5">
+      <div className="flex items-start gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-400 text-white">
+          <Clover className="h-5 w-5" />
         </span>
-      </summary>
+        <div>
+          <h2 id="numeros-da-sorte" className="flex flex-wrap items-center gap-2 text-base font-semibold text-amber-900">
+            Números da sorte
+            <span className="rounded-full bg-amber-200 px-2 py-0.5 text-xs font-medium text-amber-800">opcional</span>
+          </h2>
+          <p className="mt-1 text-sm text-amber-900/80">
+            Tem números que você sempre joga? Marque no volante abaixo e eles entram em <strong>todos</strong> os jogos.
+            O sistema completa o resto de cada jogo usando o modo escolhido acima.
+          </p>
+        </div>
+      </div>
 
-      <p className="mt-2 text-xs text-slate-500">
-        Marque números que você quer em <strong>todos</strong> os jogos. O sistema completa o resto de cada jogo usando
-        o modo escolhido acima. Você pode marcar até {maximo} {maximo === 1 ? "número" : "números"}: um a menos que as
-        dezenas por jogo.
-      </p>
-
-      <div role="group" aria-label="Volante para marcar os números da sorte" className="mt-3 grid max-w-md grid-cols-10 gap-1">
+      <div role="group" aria-label="Volante para marcar os números da sorte" className="mt-4 grid max-w-md grid-cols-10 gap-1">
         {Array.from({ length: 60 }, (_, i) => i + 1).map((n) => {
           const marcado = fixos.includes(n);
           return (
@@ -271,7 +277,9 @@ function NumerosDaSorte({ fixos, maximo, onChange }: NumerosDaSorteProps) {
               disabled={!marcado && cheio}
               onClick={() => alternar(n)}
               className={`aspect-square rounded-md text-xs font-semibold transition-colors disabled:opacity-40 ${
-                marcado ? "bg-amber-500 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                marcado
+                  ? "bg-amber-500 text-white shadow-sm"
+                  : "bg-white text-slate-700 ring-1 ring-amber-200 hover:bg-amber-100"
               }`}
             >
               {formatar(n)}
@@ -280,12 +288,25 @@ function NumerosDaSorte({ fixos, maximo, onChange }: NumerosDaSorteProps) {
         })}
       </div>
 
-      {fixos.length > 0 && (
-        <button type="button" onClick={() => onChange([])} className="mt-3 text-xs text-slate-500 underline">
-          Limpar números da sorte
-        </button>
-      )}
-    </details>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-amber-900/80">
+        <span>
+          {fixos.length > 0 ? (
+            <>
+              Marcados: <strong>{fixos.map(formatar).join(" ")}</strong> ({fixos.length} de {maximo})
+            </>
+          ) : (
+            <>
+              Você pode marcar até {maximo} {maximo === 1 ? "número" : "números"}: um a menos que as dezenas por jogo.
+            </>
+          )}
+        </span>
+        {fixos.length > 0 && (
+          <button type="button" onClick={() => onChange([])} className="font-medium underline hover:text-amber-900">
+            Limpar números da sorte
+          </button>
+        )}
+      </div>
+    </section>
   );
 }
 
