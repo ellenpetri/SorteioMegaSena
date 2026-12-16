@@ -3,6 +3,12 @@ import { Check, Copy, Minus, Plus, RefreshCw } from "lucide-react";
 
 const API_URL = "https://localhost:7119/api/MegaSena/sortear";
 const QUANTIDADE_MAXIMA = 50;
+const DEZENAS_MINIMAS = 6;
+const DEZENAS_MAXIMAS = 20;
+
+// Preço oficial da aposta simples (6 dezenas) na Caixa, em vigor desde julho de 2025.
+const PRECO_APOSTA_SIMPLES = 6;
+const URL_CAIXA = "https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx";
 
 const MODOS = [
   { valor: "aleatorio", titulo: "Aleatório", descricao: "Qualquer dezena de 01 a 60" },
@@ -19,7 +25,16 @@ type RespostaSorteio = {
 
 const formatar = (n: number) => n.toString().padStart(2, "0");
 
-const limitarQuantidade = (n: number) => Math.min(QUANTIDADE_MAXIMA, Math.max(1, n));
+const reais = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
+// Quantas apostas simples (combinações de 6 dezenas) um jogo de n dezenas cobre: C(n, 6).
+function combinacoes(n: number) {
+  let total = 1;
+  for (let i = 0; i < 6; i++) total = (total * (n - i)) / (i + 1);
+  return total;
+}
+
+const precoJogo = (dezenas: number) => combinacoes(dezenas) * PRECO_APOSTA_SIMPLES;
 
 // navigator.clipboard só existe em contexto seguro (https/localhost) e pode ser negado pelo navegador;
 // nesses casos copia por um textarea temporário.
@@ -40,8 +55,126 @@ async function copiarTexto(texto: string) {
   }
 }
 
+type ContadorProps = {
+  id: string;
+  rotulo: string;
+  valor: number;
+  min: number;
+  max: number;
+  onChange: (valor: number) => void;
+};
+
+function Contador({ id, rotulo, valor, min, max, onChange }: ContadorProps) {
+  // Texto separado do valor para permitir apagar e digitar livremente; ao sair do campo volta ao valor válido.
+  const [texto, setTexto] = useState(String(valor));
+  const limitar = (n: number) => Math.min(max, Math.max(min, n));
+
+  function alterar(n: number) {
+    const novo = limitar(n);
+    setTexto(String(novo));
+    onChange(novo);
+  }
+
+  return (
+    <div className="rounded-xl border border-slate-200 p-4">
+      <label htmlFor={id} className="block text-sm font-medium text-slate-700 mb-2">
+        {rotulo}
+      </label>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => alterar(valor - 1)}
+          disabled={valor <= min}
+          className="w-10 h-10 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40"
+          aria-label={`Diminuir ${rotulo.toLowerCase()}`}
+        >
+          <Minus className="w-4 h-4" />
+        </button>
+        <input
+          id={id}
+          type="text"
+          inputMode="numeric"
+          value={texto}
+          onChange={(e) => {
+            const digitos = e.target.value.replace(/\D/g, "").slice(0, 2);
+            setTexto(digitos);
+            const n = parseInt(digitos, 10);
+            if (!Number.isNaN(n)) onChange(limitar(n));
+          }}
+          onBlur={() => setTexto(String(valor))}
+          className="w-16 h-10 text-center rounded-lg border border-slate-300 text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        />
+        <button
+          type="button"
+          onClick={() => alterar(valor + 1)}
+          disabled={valor >= max}
+          className="w-10 h-10 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40"
+          aria-label={`Aumentar ${rotulo.toLowerCase()}`}
+        >
+          <Plus className="w-4 h-4" />
+        </button>
+        <span className="text-xs text-slate-400 ml-1">
+          {min} a {max}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function TabelaPrecos({ dezenasSelecionadas }: { dezenasSelecionadas: number }) {
+  const linhas = Array.from({ length: DEZENAS_MAXIMAS - DEZENAS_MINIMAS + 1 }, (_, i) => DEZENAS_MINIMAS + i);
+
+  return (
+    <div className="w-full max-w-3xl bg-white rounded-2xl shadow-2xl p-8 md:p-12">
+      <h2 className="text-lg md:text-xl font-semibold text-slate-800">Preço por jogo</h2>
+      <p className="text-sm text-slate-500 mt-1 mb-4">
+        Um jogo com mais de 6 dezenas vale por todas as combinações de 6 que dá para formar com elas, e cada
+        combinação custa {reais.format(PRECO_APOSTA_SIMPLES)}.
+      </p>
+
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="text-slate-500 border-b border-slate-200">
+            <th className="py-2 px-2 text-left font-medium">Dezenas por jogo</th>
+            <th className="py-2 px-2 text-right font-medium">Combinações de 6</th>
+            <th className="py-2 px-2 text-right font-medium">Preço por jogo</th>
+          </tr>
+        </thead>
+        <tbody>
+          {linhas.map((n) => {
+            const selecionada = n === dezenasSelecionadas;
+            return (
+              <tr
+                key={n}
+                aria-current={selecionada ? "true" : undefined}
+                className={`border-b border-slate-100 ${
+                  selecionada ? "bg-emerald-50 font-semibold text-emerald-800" : "text-slate-700"
+                }`}
+              >
+                <td className="py-2 px-2">{n}</td>
+                <td className="py-2 px-2 text-right tabular-nums">{combinacoes(n).toLocaleString("pt-BR")}</td>
+                <td className="py-2 px-2 text-right tabular-nums">{reais.format(precoJogo(n))}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+
+      <p className="text-xs text-slate-400 mt-4">
+        Valores da Caixa: aposta simples de 6 dezenas a {reais.format(PRECO_APOSTA_SIMPLES)}, em vigor desde julho de
+        2025. Confira em{" "}
+        <a href={URL_CAIXA} target="_blank" rel="noreferrer" className="underline hover:text-slate-600">
+          loterias.caixa.gov.br
+        </a>
+        .
+      </p>
+    </div>
+  );
+}
+
 export default function App() {
-  const [quantidadeTexto, setQuantidadeTexto] = useState("1");
+  const [quantidade, setQuantidade] = useState(1);
+  const [dezenas, setDezenas] = useState(DEZENAS_MINIMAS);
   const [modo, setModo] = useState<Modo>("aleatorio");
   const [jogos, setJogos] = useState<number[][]>([]);
   const [dezenasMaisSorteadas, setDezenasMaisSorteadas] = useState<number[] | null>(null);
@@ -49,17 +182,15 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [copiado, setCopiado] = useState(false);
 
-  const quantidade = limitarQuantidade(parseInt(quantidadeTexto, 10) || 1);
-
   async function fetchFromApi() {
     setLoading(true);
     setError(null);
     setCopiado(false);
-    setQuantidadeTexto(String(quantidade));
 
     try {
       const params = new URLSearchParams({
         quantidade: String(quantidade),
+        dezenas: String(dezenas),
         modo,
       });
       const res = await fetch(`${API_URL}?${params}`);
@@ -93,7 +224,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-6">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex flex-col items-center justify-center gap-6 p-6">
       <div className="w-full max-w-3xl bg-white rounded-2xl shadow-2xl p-8 md:p-12">
         <div className="text-center mb-8">
           <h1 className="text-2xl md:text-3xl font-semibold text-slate-800">Gerador Mega Sena</h1>
@@ -101,40 +232,23 @@ export default function App() {
         </div>
 
         <div className="space-y-4 mb-6">
-          <div className="rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
-            <label htmlFor="quantidade" className="text-sm font-medium text-slate-700">
-              Quantidade de jogos
-            </label>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setQuantidadeTexto(String(limitarQuantidade(quantidade - 1)))}
-                disabled={quantidade <= 1}
-                className="w-10 h-10 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40"
-                aria-label="Diminuir quantidade"
-              >
-                <Minus className="w-4 h-4" />
-              </button>
-              <input
-                id="quantidade"
-                type="text"
-                inputMode="numeric"
-                value={quantidadeTexto}
-                onChange={(e) => setQuantidadeTexto(e.target.value.replace(/\D/g, "").slice(0, 2))}
-                onBlur={() => setQuantidadeTexto(String(quantidade))}
-                className="w-16 h-10 text-center rounded-lg border border-slate-300 text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              />
-              <button
-                type="button"
-                onClick={() => setQuantidadeTexto(String(limitarQuantidade(quantidade + 1)))}
-                disabled={quantidade >= QUANTIDADE_MAXIMA}
-                className="w-10 h-10 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40"
-                aria-label="Aumentar quantidade"
-              >
-                <Plus className="w-4 h-4" />
-              </button>
-              <span className="text-xs text-slate-400 ml-1">máx. {QUANTIDADE_MAXIMA}</span>
-            </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Contador
+              id="dezenas"
+              rotulo="Dezenas por jogo"
+              valor={dezenas}
+              min={DEZENAS_MINIMAS}
+              max={DEZENAS_MAXIMAS}
+              onChange={setDezenas}
+            />
+            <Contador
+              id="quantidade"
+              rotulo="Quantidade de jogos"
+              valor={quantidade}
+              min={1}
+              max={QUANTIDADE_MAXIMA}
+              onChange={setQuantidade}
+            />
           </div>
 
           <div>
@@ -166,6 +280,19 @@ export default function App() {
               })}
             </div>
           </div>
+        </div>
+
+        <div className="mb-4 rounded-xl bg-slate-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span className="block text-sm font-medium text-slate-700">Valor para apostar</span>
+            <span className="block text-xs text-slate-500 mt-1">
+              {quantidade} {quantidade === 1 ? "jogo" : "jogos"} de {dezenas} dezenas ×{" "}
+              {reais.format(precoJogo(dezenas))}
+            </span>
+          </div>
+          <span className="text-xl font-semibold text-slate-800 tabular-nums">
+            {reais.format(quantidade * precoJogo(dezenas))}
+          </span>
         </div>
 
         {error && (
@@ -209,7 +336,7 @@ export default function App() {
             <ul className="space-y-2">
               {jogos.map((jogo, idx) => (
                 <li key={idx} className="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2">
-                  <span className="w-8 text-right text-xs font-medium text-slate-400">{idx + 1}</span>
+                  <span className="w-8 shrink-0 text-right text-xs font-medium text-slate-400">{idx + 1}</span>
                   <div className="flex flex-wrap gap-2">
                     {jogo.map((num) => (
                       <span
@@ -235,9 +362,11 @@ export default function App() {
 
         <p className="text-center text-sm text-slate-500">
           Os jogos vêm da sua API .NET, com dezenas entre <span className="font-medium">01</span> e{" "}
-          <span className="font-medium">60</span>, sem repetir resultados já sorteados
+          <span className="font-medium">60</span>, e nenhum contém um resultado que já saiu
         </p>
       </div>
+
+      <TabelaPrecos dezenasSelecionadas={dezenas} />
     </div>
   );
 }

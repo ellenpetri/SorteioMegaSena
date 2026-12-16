@@ -8,6 +8,10 @@ Accept: application/json
 GET {{SorteioMegaAPI_HostAddress}}/api/MegaSena/sortear?quantidade=5&modo=maisSorteadas
 Accept: application/json
 
+### Três jogos de 10 dezenas, aleatórios
+GET {{SorteioMegaAPI_HostAddress}}/api/MegaSena/sortear?quantidade=3&dezenas=10
+Accept: application/json
+
 ### Cinco jogos com as dezenas que mais saíram juntas
 GET {{SorteioMegaAPI_HostAddress}}/api/MegaSena/sortear?quantidade=5&modo=pares
 Accept: application/json
