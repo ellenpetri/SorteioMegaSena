@@ -28,7 +28,9 @@ O projeto tem duas partes que trabalham juntas:
 
 Escolha quantos números cada jogo vai ter: de **6 a 20**, como no volante da Caixa. Use os botões **−** e **+** ou digite o número.
 
-Quanto mais dezenas, mais caro o jogo: um jogo com mais de 6 dezenas vale por todas as combinações de 6 que dá para formar com elas, e cada combinação custa o preço de uma aposta simples (R$ 6,00). Por exemplo, um jogo de 7 dezenas cobre 7 combinações e custa R$ 42,00.
+Quanto mais números, mais caro o jogo. A aposta mais simples tem 6 números e custa R$ 6,00. Marcar mais números no mesmo jogo é como fazer **várias apostas de 6 números de uma vez**: uma para cada jeito diferente de escolher 6 números entre os que você marcou, e cada uma custa R$ 6,00.
+
+Por exemplo, com 7 números dá para formar 7 apostas diferentes de 6 números (basta deixar de fora um número de cada vez). Por isso um jogo de 7 números custa 7 × R$ 6,00 = R$ 42,00.
 
 ### 2. Quantidade de jogos
 
@@ -36,15 +38,17 @@ Escolha quantos jogos quer gerar de uma vez: de **1 a 50**.
 
 ### 3. Como montar os jogos
 
+Cada modo aparece como um cartão. Abaixo dos cartões, a tela explica como funciona o modo escolhido.
+
 | Modo | O que faz |
 |---|---|
-| **Aleatório** | Sorteia as dezenas entre todas as de 01 a 60. |
-| **Mais sorteadas** | Conta quantas vezes cada dezena já saiu em toda a história da Mega-Sena, separa as **20 que mais saíram** e sorteia as dezenas do jogo só entre elas. Abaixo dos jogos aparece a lista dessas 20 dezenas. |
-| **Pares frequentes** | Olha quais dezenas costumam sair **juntas no mesmo sorteio**. Começa por uma das 20 dezenas que mais saíram e vai completando o jogo, uma dezena por vez, com uma das 3 que mais saíram junto com as já escolhidas. |
+| **Aleatório** | Números escolhidos totalmente ao acaso, entre todos de 01 a 60, como a Surpresinha da Caixa. Nenhum número tem preferência. |
+| **Mais sorteadas** | Usa só os **20 números que mais saíram** na história da Mega-Sena. O sistema conta quantas vezes cada número já saiu em todos os sorteios, separa os 20 que mais apareceram e sorteia os números do seu jogo só entre esses 20. Depois de gerar, a lista desses 20 números aparece abaixo dos jogos. |
+| **Pares frequentes** | Junta números que costumam **sair juntos no mesmo sorteio**. O sistema conta quantas vezes cada dupla de números saiu no mesmo sorteio. O jogo começa com um dos 20 números que mais saíram; depois, cada número seguinte é escolhido entre os 3 que mais vezes saíram junto com os que já estão no jogo, até completar a quantidade de números pedida. |
 
 Em todos os modos:
 
-- nenhum jogo contém um resultado que já saiu em algum concurso. Com 6 dezenas, isso quer dizer que o jogo não é igual a nenhum resultado; com mais dezenas, que nenhuma das combinações de 6 do jogo já foi sorteada;
+- nenhum jogo contém um resultado que já saiu em algum concurso. Com 6 números, isso quer dizer que o jogo não é igual a nenhum resultado; com mais números, que nenhuma das apostas de 6 que ele forma já foi sorteada;
 - nenhum jogo se repete dentro do mesmo lote;
 - as dezenas de cada jogo aparecem em ordem crescente.
 
@@ -70,16 +74,16 @@ Logo acima do botão de gerar, a tela mostra quanto custaria apostar nos jogos e
 
 ### 6. Tabela de preços
 
-Abaixo do gerador há uma tabela com o preço de um jogo para cada quantidade de dezenas, de 6 a 20, e quantas combinações de 6 cada um cobre. A linha da quantidade de dezenas escolhida fica destacada.
+Abaixo do gerador há uma tabela com o preço de um jogo para cada quantidade de números, de 6 a 20. A linha da quantidade de números escolhida fica destacada.
 
-| Dezenas | Combinações de 6 | Preço por jogo |
-|---:|---:|---:|
-| 6 | 1 | R$ 6,00 |
-| 7 | 7 | R$ 42,00 |
-| 8 | 28 | R$ 168,00 |
-| 10 | 210 | R$ 1.260,00 |
-| 15 | 5.005 | R$ 30.030,00 |
-| 20 | 38.760 | R$ 232.560,00 |
+| Números no jogo | Preço do jogo |
+|---:|---:|
+| 6 | R$ 6,00 |
+| 7 | R$ 42,00 |
+| 8 | R$ 168,00 |
+| 10 | R$ 1.260,00 |
+| 15 | R$ 30.030,00 |
+| 20 | R$ 232.560,00 |
 
 Os preços seguem o valor oficial da Caixa: aposta simples (6 dezenas) a **R$ 6,00**, em vigor desde julho de 2025. Se a Caixa mudar o preço, basta alterar a constante `PRECO_APOSTA_SIMPLES` no começo de `front/megasena-react/src/App.tsx`; a tabela e o valor para apostar são recalculados a partir dela.
 

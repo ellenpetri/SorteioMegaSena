@@ -10,10 +10,34 @@ const DEZENAS_MAXIMAS = 20;
 const PRECO_APOSTA_SIMPLES = 6;
 const URL_CAIXA = "https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx";
 
+const AVISO_HISTORICO =
+  "Seguir o histórico não aumenta a chance de ganhar: em cada sorteio, todos os 60 números têm exatamente a mesma chance de sair.";
+
 const MODOS = [
-  { valor: "aleatorio", titulo: "Aleatório", descricao: "Qualquer dezena de 01 a 60" },
-  { valor: "maisSorteadas", titulo: "Mais sorteadas", descricao: "Só as 20 dezenas que mais saíram" },
-  { valor: "pares", titulo: "Pares frequentes", descricao: "Dezenas que mais saíram juntas" },
+  {
+    valor: "aleatorio",
+    titulo: "Aleatório",
+    resumo: "Números escolhidos totalmente ao acaso, entre todos de 01 a 60.",
+    detalhe:
+      "Cada número do jogo é sorteado ao acaso entre os 60 do volante, como a Surpresinha da Caixa. Nenhum número tem preferência.",
+    aviso: null,
+  },
+  {
+    valor: "maisSorteadas",
+    titulo: "Mais sorteadas",
+    resumo: "Usa só os 20 números que mais saíram na história da Mega-Sena.",
+    detalhe:
+      "O sistema conta quantas vezes cada número já saiu em todos os sorteios da Mega-Sena, separa os 20 que mais apareceram e sorteia os números do seu jogo só entre esses 20. Depois de gerar, a lista desses 20 números aparece abaixo dos jogos.",
+    aviso: AVISO_HISTORICO,
+  },
+  {
+    valor: "pares",
+    titulo: "Pares frequentes",
+    resumo: "Junta números que costumam sair juntos no mesmo sorteio.",
+    detalhe:
+      "O sistema conta quantas vezes cada dupla de números saiu no mesmo sorteio. O jogo começa com um dos 20 números que mais saíram. Depois, cada número seguinte é escolhido entre os 3 que mais vezes saíram junto com os que já estão no jogo, até completar a quantidade de números pedida.",
+    aviso: AVISO_HISTORICO,
+  },
 ] as const;
 
 type Modo = (typeof MODOS)[number]["valor"];
@@ -127,17 +151,25 @@ function TabelaPrecos({ dezenasSelecionadas }: { dezenasSelecionadas: number }) 
   return (
     <div className="w-full max-w-3xl bg-white rounded-2xl shadow-2xl p-8 md:p-12">
       <h2 className="text-lg md:text-xl font-semibold text-slate-800">Preço por jogo</h2>
-      <p className="text-sm text-slate-500 mt-1 mb-4">
-        Um jogo com mais de 6 dezenas vale por todas as combinações de 6 que dá para formar com elas, e cada
-        combinação custa {reais.format(PRECO_APOSTA_SIMPLES)}.
-      </p>
+      <div className="text-sm text-slate-600 mt-2 mb-4 space-y-2">
+        <p>
+          A aposta mais simples da Mega-Sena tem 6 números e custa {reais.format(PRECO_APOSTA_SIMPLES)}. Quando você marca
+          mais números no mesmo jogo, é como se fizesse <strong>várias apostas de 6 números de uma vez</strong>: uma para
+          cada jeito diferente de escolher 6 números entre os que você marcou. Cada uma dessas apostas custa{" "}
+          {reais.format(PRECO_APOSTA_SIMPLES)}.
+        </p>
+        <p>
+          Exemplo: com 7 números dá para formar 7 apostas diferentes de 6 números (basta deixar de fora um número de
+          cada vez). Por isso um jogo de 7 números custa 7 × {reais.format(PRECO_APOSTA_SIMPLES)} ={" "}
+          {reais.format(precoJogo(7))}.
+        </p>
+      </div>
 
       <table className="w-full text-sm">
         <thead>
           <tr className="text-slate-500 border-b border-slate-200">
-            <th className="py-2 px-2 text-left font-medium">Dezenas por jogo</th>
-            <th className="py-2 px-2 text-right font-medium">Combinações de 6</th>
-            <th className="py-2 px-2 text-right font-medium">Preço por jogo</th>
+            <th className="py-2 px-2 text-left font-medium">Números no jogo</th>
+            <th className="py-2 px-2 text-right font-medium">Preço do jogo</th>
           </tr>
         </thead>
         <tbody>
@@ -152,7 +184,6 @@ function TabelaPrecos({ dezenasSelecionadas }: { dezenasSelecionadas: number }) 
                 }`}
               >
                 <td className="py-2 px-2">{n}</td>
-                <td className="py-2 px-2 text-right tabular-nums">{combinacoes(n).toLocaleString("pt-BR")}</td>
                 <td className="py-2 px-2 text-right tabular-nums">{reais.format(precoJogo(n))}</td>
               </tr>
             );
@@ -181,6 +212,8 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copiado, setCopiado] = useState(false);
+
+  const modoSelecionado = MODOS.find((m) => m.valor === modo) ?? MODOS[0];
 
   async function fetchFromApi() {
     setLoading(true);
@@ -274,10 +307,19 @@ export default function App() {
                     <span className={`block text-sm font-medium ${selecionado ? "text-emerald-800" : "text-slate-700"}`}>
                       {m.titulo}
                     </span>
-                    <span className="block text-xs text-slate-500 mt-1">{m.descricao}</span>
+                    <span className="block text-xs text-slate-500 mt-1">{m.resumo}</span>
                   </button>
                 );
               })}
+            </div>
+
+            <div aria-live="polite" className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-sm">
+              <span className="block font-medium text-emerald-900">Como funciona o modo {modoSelecionado.titulo}</span>
+              <p className="mt-1 text-slate-700">{modoSelecionado.detalhe}</p>
+              <p className="mt-2 text-slate-600">
+                Em todos os modos, nenhum jogo gerado contém um resultado que já saiu em algum concurso.
+              </p>
+              {modoSelecionado.aviso && <p className="mt-2 text-xs text-slate-500">{modoSelecionado.aviso}</p>}
             </div>
           </div>
         </div>
