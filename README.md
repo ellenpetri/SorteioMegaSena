@@ -7,7 +7,7 @@ O objetivo do projeto é estudo, prática de integração entre frontend e backe
 ## Funcionalidades
 - Busca dos sorteios já realizados da Mega-Sena (quando disponível)
 - Geração de 1 a 50 jogos de 6 números de uma vez, sem repetir jogos já sorteados
-- Opção de montar os jogos só com as dezenas que mais saíram no histórico
+- Três modos de montar os jogos: aleatório, só com as dezenas que mais saíram ou com as dezenas que mais saíram juntas (pares frequentes)
 - Exibição visual dos números sorteados
 - Botão para copiar os jogos gerados (um jogo por linha)
 - Botão para gerar novos números
@@ -27,11 +27,14 @@ O objetivo do projeto é estudo, prática de integração entre frontend e backe
 
 ## Integração com a API
 A aplicação consome a seguinte rota:
-https://localhost:7119/api/MegaSena/sortear?quantidade=5&maisSorteadas=true
+https://localhost:7119/api/MegaSena/sortear?quantidade=5&modo=maisSorteadas
 
 Parâmetros (opcionais):
 - `quantidade`: quantos jogos gerar, de 1 a 50 (padrão 1)
-- `maisSorteadas`: quando `true`, monta os jogos só com as 20 dezenas que mais saíram no histórico (padrão `false`)
+- `modo`: como montar os jogos (padrão `aleatorio`)
+  - `aleatorio`: 6 dezenas quaisquer de 01 a 60
+  - `maisSorteadas`: 6 dezenas sorteadas entre as 20 que mais saíram no histórico
+  - `pares`: começa por uma das 20 dezenas que mais saíram e acrescenta, uma a uma, uma das 3 dezenas que mais saíram junto com as já escolhidas
 
 Nenhum jogo gerado repete um resultado já sorteado nem outro jogo do mesmo lote. Exemplo de resposta:
 ```json
@@ -40,7 +43,7 @@ Nenhum jogo gerado repete um resultado já sorteado nem outro jogo do mesmo lote
   "dezenasMaisSorteadas": [4, 5, 10, 11, 16, 17, 23, 27, 28, 30, 32, 33, 34, 35, 37, 38, 42, 43, 44, 53]
 }
 ```
-`dezenasMaisSorteadas` vem `null` quando a opção está desligada.
+`dezenasMaisSorteadas` só vem preenchido no modo `maisSorteadas`; nos outros vem `null`.
 
 ## Observação
 Este projeto foi desenvolvido apenas para fins de estudo e prática

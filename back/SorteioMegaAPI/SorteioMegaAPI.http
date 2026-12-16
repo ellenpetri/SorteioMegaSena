@@ -5,7 +5,11 @@ GET {{SorteioMegaAPI_HostAddress}}/api/MegaSena/sortear
 Accept: application/json
 
 ### Cinco jogos usando as dezenas mais sorteadas
-GET {{SorteioMegaAPI_HostAddress}}/api/MegaSena/sortear?quantidade=5&maisSorteadas=true
+GET {{SorteioMegaAPI_HostAddress}}/api/MegaSena/sortear?quantidade=5&modo=maisSorteadas
+Accept: application/json
+
+### Cinco jogos com as dezenas que mais saíram juntas
+GET {{SorteioMegaAPI_HostAddress}}/api/MegaSena/sortear?quantidade=5&modo=pares
 Accept: application/json
 
 ###

@@ -8,7 +8,7 @@ namespace SorteioMegaAPI.Controllers
     public class MegaSenaController : ControllerBase
     {
         [HttpGet("sortear")]
-        public IActionResult Get([FromQuery] int quantidade = 1, [FromQuery] bool maisSorteadas = false)
+        public IActionResult Get([FromQuery] int quantidade = 1, [FromQuery] ModoSorteio modo = ModoSorteio.Aleatorio)
         {
             if (quantidade < 1 || quantidade > SortearNumerosService.QuantidadeMaxima)
                 return BadRequest($"A quantidade deve estar entre 1 e {SortearNumerosService.QuantidadeMaxima}.");
@@ -19,11 +19,13 @@ namespace SorteioMegaAPI.Controllers
 
                 var historico = ExcelMegaSenaService.CaptarInformacoes(bytes);
 
-                int[]? dezenasMaisSorteadas = maisSorteadas
+                int[]? dezenasMaisSorteadas = modo == ModoSorteio.MaisSorteadas
                     ? SortearNumerosService.DezenasMaisSorteadas(historico, SortearNumerosService.TamanhoGrupoMaisSorteadas)
                     : null;
 
-                List<int[]> jogos = SortearNumerosService.Sortear(historico, quantidade, dezenasMaisSorteadas);
+                List<int[]> jogos = modo == ModoSorteio.Pares
+                    ? SortearNumerosService.SortearPorPares(historico, quantidade)
+                    : SortearNumerosService.Sortear(historico, quantidade, dezenasMaisSorteadas);
 
                 return Ok(new { jogos, dezenasMaisSorteadas });
             }

@@ -4,6 +4,14 @@ import { Check, Copy, Minus, Plus, RefreshCw } from "lucide-react";
 const API_URL = "https://localhost:7119/api/MegaSena/sortear";
 const QUANTIDADE_MAXIMA = 50;
 
+const MODOS = [
+  { valor: "aleatorio", titulo: "Aleatório", descricao: "Qualquer dezena de 01 a 60" },
+  { valor: "maisSorteadas", titulo: "Mais sorteadas", descricao: "Só as 20 dezenas que mais saíram" },
+  { valor: "pares", titulo: "Pares frequentes", descricao: "Dezenas que mais saíram juntas" },
+] as const;
+
+type Modo = (typeof MODOS)[number]["valor"];
+
 type RespostaSorteio = {
   jogos: number[][];
   dezenasMaisSorteadas: number[] | null;
@@ -34,7 +42,7 @@ async function copiarTexto(texto: string) {
 
 export default function App() {
   const [quantidadeTexto, setQuantidadeTexto] = useState("1");
-  const [maisSorteadas, setMaisSorteadas] = useState(false);
+  const [modo, setModo] = useState<Modo>("aleatorio");
   const [jogos, setJogos] = useState<number[][]>([]);
   const [dezenasMaisSorteadas, setDezenasMaisSorteadas] = useState<number[] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -52,7 +60,7 @@ export default function App() {
     try {
       const params = new URLSearchParams({
         quantidade: String(quantidade),
-        maisSorteadas: String(maisSorteadas),
+        modo,
       });
       const res = await fetch(`${API_URL}?${params}`);
       if (!res.ok) throw new Error((await res.text()) || `Erro HTTP ${res.status}`);
@@ -92,9 +100,9 @@ export default function App() {
           <p className="text-sm md:text-base text-slate-500 mt-2">Gere jogos que ainda não foram sorteados</p>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2 mb-6">
-          <div className="rounded-xl border border-slate-200 p-4">
-            <label htmlFor="quantidade" className="block text-sm font-medium text-slate-700 mb-2">
+        <div className="space-y-4 mb-6">
+          <div className="rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <label htmlFor="quantidade" className="text-sm font-medium text-slate-700">
               Quantidade de jogos
             </label>
             <div className="flex items-center gap-2">
@@ -129,31 +137,35 @@ export default function App() {
             </div>
           </div>
 
-          <button
-            type="button"
-            role="switch"
-            aria-checked={maisSorteadas}
-            onClick={() => setMaisSorteadas((v) => !v)}
-            className="rounded-xl border border-slate-200 p-4 flex items-center justify-between gap-4 text-left hover:bg-slate-50 transition-colors"
-          >
-            <span>
-              <span className="block text-sm font-medium text-slate-700">Usar dezenas mais sorteadas</span>
-              <span className="block text-xs text-slate-500 mt-1">
-                Monta os jogos só com as dezenas que mais saíram no histórico
-              </span>
+          <div>
+            <span id="modo-label" className="block text-sm font-medium text-slate-700 mb-2">
+              Como montar os jogos
             </span>
-            <span
-              className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-                maisSorteadas ? "bg-emerald-600" : "bg-slate-300"
-              }`}
-            >
-              <span
-                className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${
-                  maisSorteadas ? "translate-x-5" : "translate-x-0.5"
-                }`}
-              />
-            </span>
-          </button>
+            <div role="radiogroup" aria-labelledby="modo-label" className="grid gap-3 md:grid-cols-3">
+              {MODOS.map((m) => {
+                const selecionado = modo === m.valor;
+                return (
+                  <button
+                    key={m.valor}
+                    type="button"
+                    role="radio"
+                    aria-checked={selecionado}
+                    onClick={() => setModo(m.valor)}
+                    className={`rounded-xl border-2 p-4 text-left transition-colors ${
+                      selecionado
+                        ? "border-emerald-500 bg-emerald-50"
+                        : "border-slate-200 hover:bg-slate-50"
+                    }`}
+                  >
+                    <span className={`block text-sm font-medium ${selecionado ? "text-emerald-800" : "text-slate-700"}`}>
+                      {m.titulo}
+                    </span>
+                    <span className="block text-xs text-slate-500 mt-1">{m.descricao}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         {error && (
