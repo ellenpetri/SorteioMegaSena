@@ -150,20 +150,7 @@ function TabelaPrecos({ dezenasSelecionadas }: { dezenasSelecionadas: number }) 
 
   return (
     <div className="w-full max-w-3xl bg-white rounded-2xl shadow-2xl p-8 md:p-12">
-      <h2 className="text-lg md:text-xl font-semibold text-slate-800">Preço por jogo</h2>
-      <div className="text-sm text-slate-600 mt-2 mb-4 space-y-2">
-        <p>
-          A aposta mais simples da Mega-Sena tem 6 números e custa {reais.format(PRECO_APOSTA_SIMPLES)}. Quando você marca
-          mais números no mesmo jogo, é como se fizesse <strong>várias apostas de 6 números de uma vez</strong>: uma para
-          cada jeito diferente de escolher 6 números entre os que você marcou. Cada uma dessas apostas custa{" "}
-          {reais.format(PRECO_APOSTA_SIMPLES)}.
-        </p>
-        <p>
-          Exemplo: com 7 números dá para formar 7 apostas diferentes de 6 números (basta deixar de fora um número de
-          cada vez). Por isso um jogo de 7 números custa 7 × {reais.format(PRECO_APOSTA_SIMPLES)} ={" "}
-          {reais.format(precoJogo(7))}.
-        </p>
-      </div>
+      <h2 className="text-lg md:text-xl font-semibold text-slate-800 mb-4">Preço por jogo</h2>
 
       <table className="w-full text-sm">
         <thead>

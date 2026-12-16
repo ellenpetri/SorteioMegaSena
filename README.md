@@ -28,9 +28,7 @@ O projeto tem duas partes que trabalham juntas:
 
 Escolha quantos números cada jogo vai ter: de **6 a 20**, como no volante da Caixa. Use os botões **−** e **+** ou digite o número.
 
-Quanto mais números, mais caro o jogo. A aposta mais simples tem 6 números e custa R$ 6,00. Marcar mais números no mesmo jogo é como fazer **várias apostas de 6 números de uma vez**: uma para cada jeito diferente de escolher 6 números entre os que você marcou, e cada uma custa R$ 6,00.
-
-Por exemplo, com 7 números dá para formar 7 apostas diferentes de 6 números (basta deixar de fora um número de cada vez). Por isso um jogo de 7 números custa 7 × R$ 6,00 = R$ 42,00.
+Quanto mais números, mais caro o jogo. Os valores estão na [tabela de preços](#6-tabela-de-preços).
 
 ### 2. Quantidade de jogos
 
