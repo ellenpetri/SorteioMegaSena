@@ -13,14 +13,27 @@ const URL_CAIXA = "https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx";
 const AVISO_HISTORICO =
   "Seguir o histórico não aumenta a chance de ganhar: em cada sorteio, todos os 60 números têm exatamente a mesma chance de sair.";
 
-const MODOS = [
+type Modo = "aleatorio" | "maisSorteadas" | "atrasadas" | "pares" | "menosPopulares";
+
+type InfoModo = {
+  valor: Modo;
+  titulo: string;
+  resumo: string;
+  detalhe: string;
+  // Condições listadas abaixo do detalhe, quando o modo tem regras.
+  regras?: string[];
+  aviso?: string;
+  // Como chamar o grupo de 20 dezenas que a API devolve nesse modo.
+  grupo?: string;
+};
+
+const MODOS: InfoModo[] = [
   {
     valor: "aleatorio",
     titulo: "Aleatório",
     resumo: "Números escolhidos totalmente ao acaso, entre todos de 01 a 60.",
     detalhe:
       "Cada número do jogo é sorteado ao acaso entre os 60 do volante, como a Surpresinha da Caixa. Nenhum número tem preferência.",
-    aviso: null,
   },
   {
     valor: "maisSorteadas",
@@ -29,23 +42,51 @@ const MODOS = [
     detalhe:
       "O sistema conta quantas vezes cada número já saiu em todos os sorteios da Mega-Sena, separa os 20 que mais apareceram e sorteia os números do seu jogo só entre esses 20. Depois de gerar, a lista desses 20 números aparece abaixo dos jogos.",
     aviso: AVISO_HISTORICO,
+    grupo: "as 20 mais sorteadas",
+  },
+  {
+    valor: "atrasadas",
+    titulo: "Dezenas atrasadas",
+    resumo: "Usa os 20 números que estão há mais concursos sem sair.",
+    detalhe:
+      "O sistema vê, para cada número, há quantos concursos ele não sai. Separa os 20 que estão há mais tempo sem aparecer e sorteia os números do seu jogo só entre esses 20. Depois de gerar, a lista desses 20 números aparece abaixo dos jogos.",
+    aviso:
+      "Um número atrasado não fica com mais chance de sair: em cada sorteio, todos os 60 números têm exatamente a mesma chance.",
+    grupo: "as 20 mais atrasadas",
   },
   {
     valor: "pares",
     titulo: "Pares frequentes",
     resumo: "Junta números que costumam sair juntos no mesmo sorteio.",
     detalhe:
-      "O sistema conta quantas vezes cada dupla de números saiu no mesmo sorteio. O jogo começa com um dos 20 números que mais saíram. Depois, cada número seguinte é escolhido entre os 3 que mais vezes saíram junto com os que já estão no jogo, até completar a quantidade de números pedida.",
+      "O sistema conta quantas vezes cada dupla de números saiu no mesmo sorteio. O jogo começa com um dos 20 números que mais saíram (ou com os seus números da sorte, se você escolheu algum). Depois, cada número seguinte é escolhido entre os 3 que mais vezes saíram junto com os que já estão no jogo, até completar a quantidade de números pedida.",
     aviso: AVISO_HISTORICO,
   },
-] as const;
-
-type Modo = (typeof MODOS)[number]["valor"];
+  {
+    valor: "menosPopulares",
+    titulo: "Fugir dos populares",
+    resumo: "Evita datas, sequências e desenhos que muita gente joga.",
+    detalhe:
+      "Muita gente aposta em datas de aniversário, sequências e desenhos no volante. Quando um jogo assim é sorteado, o prêmio é dividido entre mais ganhadores. Este modo sorteia os números ao acaso, mas só aceita jogos que:",
+    regras: [
+      "têm pelo menos metade dos números acima de 31, fora das datas;",
+      "não têm 3 números seguidos, como 14, 15 e 16;",
+      "não têm mais da metade dos números na mesma linha do volante (por exemplo, todos entre 21 e 30);",
+      "não têm mais da metade dos números na mesma coluna do volante, ou seja, com o mesmo final (como 05, 15 e 25);",
+      "não têm mais da metade dos números múltiplos de 5.",
+    ],
+    aviso:
+      "A chance de acertar é a mesma de qualquer outro jogo. A diferença é que, se você acertar, tende a dividir o prêmio com menos pessoas.",
+  },
+];
 
 type RespostaSorteio = {
   jogos: number[][];
-  dezenasMaisSorteadas: number[] | null;
+  grupoDezenas: number[] | null;
 };
+
+// O que foi gerado, junto com as opções usadas, para a lista não mudar se as opções forem alteradas depois.
+type Resultado = RespostaSorteio & { modo: Modo; fixos: number[] };
 
 const formatar = (n: number) => n.toString().padStart(2, "0");
 
@@ -190,17 +231,77 @@ function TabelaPrecos({ dezenasSelecionadas }: { dezenasSelecionadas: number }) 
   );
 }
 
+type NumerosDaSorteProps = {
+  fixos: number[];
+  maximo: number;
+  onChange: (fixos: number[]) => void;
+};
+
+function NumerosDaSorte({ fixos, maximo, onChange }: NumerosDaSorteProps) {
+  const cheio = fixos.length >= maximo;
+
+  function alternar(n: number) {
+    if (fixos.includes(n)) onChange(fixos.filter((f) => f !== n));
+    else if (!cheio) onChange([...fixos, n].sort((a, b) => a - b));
+  }
+
+  return (
+    <details className="rounded-xl border border-slate-200 p-4">
+      <summary className="cursor-pointer text-sm font-medium text-slate-700">
+        Números da sorte{" "}
+        <span className="font-normal text-slate-500">
+          {fixos.length > 0 ? `(${fixos.map(formatar).join(" ")})` : "(opcional)"}
+        </span>
+      </summary>
+
+      <p className="mt-2 text-xs text-slate-500">
+        Marque números que você quer em <strong>todos</strong> os jogos. O sistema completa o resto de cada jogo usando
+        o modo escolhido acima. Você pode marcar até {maximo} {maximo === 1 ? "número" : "números"}: um a menos que as
+        dezenas por jogo.
+      </p>
+
+      <div role="group" aria-label="Volante para marcar os números da sorte" className="mt-3 grid max-w-md grid-cols-10 gap-1">
+        {Array.from({ length: 60 }, (_, i) => i + 1).map((n) => {
+          const marcado = fixos.includes(n);
+          return (
+            <button
+              key={n}
+              type="button"
+              aria-pressed={marcado}
+              disabled={!marcado && cheio}
+              onClick={() => alternar(n)}
+              className={`aspect-square rounded-md text-xs font-semibold transition-colors disabled:opacity-40 ${
+                marcado ? "bg-amber-500 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+              }`}
+            >
+              {formatar(n)}
+            </button>
+          );
+        })}
+      </div>
+
+      {fixos.length > 0 && (
+        <button type="button" onClick={() => onChange([])} className="mt-3 text-xs text-slate-500 underline">
+          Limpar números da sorte
+        </button>
+      )}
+    </details>
+  );
+}
+
 export default function App() {
   const [quantidade, setQuantidade] = useState(1);
   const [dezenas, setDezenas] = useState(DEZENAS_MINIMAS);
   const [modo, setModo] = useState<Modo>("aleatorio");
-  const [jogos, setJogos] = useState<number[][]>([]);
-  const [dezenasMaisSorteadas, setDezenasMaisSorteadas] = useState<number[] | null>(null);
+  const [fixos, setFixos] = useState<number[]>([]);
+  const [resultado, setResultado] = useState<Resultado | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copiado, setCopiado] = useState(false);
 
   const modoSelecionado = MODOS.find((m) => m.valor === modo) ?? MODOS[0];
+  const jogos = resultado?.jogos ?? [];
+  const grupoDoResultado = MODOS.find((m) => m.valor === resultado?.modo)?.grupo;
 
   async function fetchFromApi() {
     setLoading(true);
@@ -213,18 +314,18 @@ export default function App() {
         dezenas: String(dezenas),
         modo,
       });
+      fixos.forEach((n) => params.append("fixos", String(n)));
+
       const res = await fetch(`${API_URL}?${params}`);
       if (!res.ok) throw new Error((await res.text()) || `Erro HTTP ${res.status}`);
 
       const data: RespostaSorteio = await res.json();
       if (!Array.isArray(data?.jogos)) throw new Error("Resposta inválida da API");
 
-      setJogos(data.jogos);
-      setDezenasMaisSorteadas(data.dezenasMaisSorteadas);
+      setResultado({ ...data, modo, fixos });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao chamar API");
-      setJogos([]);
-      setDezenasMaisSorteadas(null);
+      setResultado(null);
     } finally {
       setLoading(false);
     }
@@ -257,7 +358,7 @@ export default function App() {
               id="dezenas"
               rotulo="Dezenas por jogo"
               valor={dezenas}
-              min={DEZENAS_MINIMAS}
+              min={Math.max(DEZENAS_MINIMAS, fixos.length + 1)}
               max={DEZENAS_MAXIMAS}
               onChange={setDezenas}
             />
@@ -275,7 +376,7 @@ export default function App() {
             <span id="modo-label" className="block text-sm font-medium text-slate-700 mb-2">
               Como montar os jogos
             </span>
-            <div role="radiogroup" aria-labelledby="modo-label" className="grid gap-3 md:grid-cols-3">
+            <div role="radiogroup" aria-labelledby="modo-label" className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
               {MODOS.map((m) => {
                 const selecionado = modo === m.valor;
                 return (
@@ -303,12 +404,27 @@ export default function App() {
             <div aria-live="polite" className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-sm">
               <span className="block font-medium text-emerald-900">Como funciona o modo {modoSelecionado.titulo}</span>
               <p className="mt-1 text-slate-700">{modoSelecionado.detalhe}</p>
+              {modoSelecionado.regras && (
+                <ul className="mt-1 list-disc pl-5 text-slate-700">
+                  {modoSelecionado.regras.map((regra) => (
+                    <li key={regra}>{regra}</li>
+                  ))}
+                </ul>
+              )}
+              {fixos.length > 0 && (
+                <p className="mt-2 text-slate-700">
+                  Seus números da sorte ({fixos.map(formatar).join(" ")}) entram em todos os jogos; o modo escolhe os
+                  outros.
+                </p>
+              )}
               <p className="mt-2 text-slate-600">
                 Em todos os modos, nenhum jogo gerado contém um resultado que já saiu em algum concurso.
               </p>
               {modoSelecionado.aviso && <p className="mt-2 text-xs text-slate-500">{modoSelecionado.aviso}</p>}
             </div>
           </div>
+
+          <NumerosDaSorte fixos={fixos} maximo={dezenas - 1} onChange={setFixos} />
         </div>
 
         <div className="mb-4 rounded-xl bg-slate-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
@@ -370,7 +486,9 @@ export default function App() {
                     {jogo.map((num) => (
                       <span
                         key={num}
-                        className="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 text-white text-base md:text-lg font-bold shadow-sm"
+                        className={`w-10 h-10 md:w-12 md:h-12 flex items-center justify-center rounded-full bg-gradient-to-br text-white text-base md:text-lg font-bold shadow-sm ${
+                          resultado?.fixos.includes(num) ? "from-amber-400 to-amber-500" : "from-emerald-500 to-emerald-600"
+                        }`}
                       >
                         {formatar(num)}
                       </span>
@@ -380,10 +498,14 @@ export default function App() {
               ))}
             </ul>
 
-            {dezenasMaisSorteadas && (
+            {resultado && resultado.fixos.length > 0 && (
+              <p className="mt-3 text-xs text-slate-500">Em amarelo: seus números da sorte.</p>
+            )}
+
+            {resultado?.grupoDezenas && (
               <p className="mt-3 text-xs text-slate-500">
-                Dezenas usadas ({dezenasMaisSorteadas.length} mais sorteadas):{" "}
-                <span className="font-medium text-slate-600">{dezenasMaisSorteadas.map(formatar).join(" ")}</span>
+                Dezenas usadas ({grupoDoResultado}):{" "}
+                <span className="font-medium text-slate-600">{resultado.grupoDezenas.map(formatar).join(" ")}</span>
               </p>
             )}
           </div>

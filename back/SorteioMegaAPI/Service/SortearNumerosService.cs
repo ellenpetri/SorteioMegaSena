@@ -1,10 +1,25 @@
 ﻿namespace SorteioMegaAPI.Service;
 
+/// <summary>
+/// Formas de montar os jogos. Na query string chegam como texto:
+/// aleatorio, maisSorteadas, atrasadas, pares ou menosPopulares.
+/// </summary>
 public enum ModoSorteio
 {
+    /// <summary>Dezenas sorteadas ao acaso entre todas de 01 a 60.</summary>
     Aleatorio,
+
+    /// <summary>Dezenas sorteadas só entre as 20 que mais saíram no histórico.</summary>
     MaisSorteadas,
+
+    /// <summary>Dezenas sorteadas só entre as 20 que estão há mais concursos sem sair.</summary>
+    Atrasadas,
+
+    /// <summary>Dezenas escolhidas pelas que mais saíram juntas no mesmo sorteio.</summary>
     Pares,
+
+    /// <summary>Dezenas ao acaso, aceitando só jogos que fogem dos padrões que muita gente joga.</summary>
+    MenosPopulares,
 }
 
 public class SortearNumerosService
@@ -12,33 +27,41 @@ public class SortearNumerosService
     public const int QuantidadeMaxima = 50;
     public const int DezenasMinimas = 6;
     public const int DezenasMaximas = 20;
-    public const int TamanhoGrupoMaisSorteadas = 20;
+
+    /// <summary>Tamanho do grupo de dezenas usado pelos modos MaisSorteadas e Atrasadas.</summary>
+    public const int TamanhoGrupo = 20;
+
     private const int CandidatosPorPasso = 3;
 
     /// <summary>
-    /// Gera jogos sorteando <paramref name="dezenas"/> dezenas ao acaso. Quando
-    /// <paramref name="dezenasPermitidas"/> é informado, sorteia apenas entre essas dezenas.
+    /// Gera jogos com os <paramref name="fixos"/> (números da sorte) e completa o resto ao acaso.
     /// </summary>
-    public static List<int[]> Sortear(List<string> historico, int quantidade, int dezenas, int[]? dezenasPermitidas = null)
+    /// <param name="dezenasPermitidas">Quando informado, completa os jogos só com essas dezenas (modos MaisSorteadas e Atrasadas).</param>
+    /// <param name="aceitar">Filtro opcional: jogos recusados por ele são descartados (modo MenosPopulares).</param>
+    public static List<int[]> Sortear(
+        List<string> historico, int quantidade, int dezenas, int[] fixos,
+        int[]? dezenasPermitidas = null, Func<int[], bool>? aceitar = null)
     {
-        int[] universo = dezenasPermitidas ?? [.. Enumerable.Range(1, 60)];
+        int[] universo = [.. (dezenasPermitidas ?? Enumerable.Range(1, 60)).Except(fixos)];
+        int faltam = dezenas - fixos.Length;
 
         return GerarJogosIneditos(historico, quantidade, () =>
         {
             int[] embaralhado = [.. universo];
             Random.Shared.Shuffle(embaralhado);
-            return [.. embaralhado.Take(dezenas)];
-        });
+            return [.. fixos, .. embaralhado.Take(faltam)];
+        }, aceitar);
     }
 
     /// <summary>
-    /// Gera jogos começando por uma das dezenas mais sorteadas e acrescentando, uma a uma,
-    /// uma das <see cref="CandidatosPorPasso"/> dezenas que mais saíram junto com as já escolhidas.
+    /// Gera jogos começando pelos <paramref name="fixos"/> (ou, sem eles, por uma das dezenas mais sorteadas)
+    /// e acrescentando, uma a uma, uma das <see cref="CandidatosPorPasso"/> dezenas que mais saíram junto
+    /// com as já escolhidas.
     /// </summary>
-    public static List<int[]> SortearPorPares(List<string> historico, int quantidade, int dezenas)
+    public static List<int[]> SortearPorPares(List<string> historico, int quantidade, int dezenas, int[] fixos)
     {
         int[,] vezesJuntas = ContarPares(historico);
-        int[] dezenasIniciais = DezenasMaisSorteadas(historico, TamanhoGrupoMaisSorteadas);
+        int[] dezenasIniciais = DezenasMaisSorteadas(historico, TamanhoGrupo);
 
         return GerarJogosIneditos(historico, quantidade, () =>
         {
@@ -53,7 +76,11 @@ public class SortearNumerosService
                     pontos[c] += vezesJuntas[dezena, c];
             }
 
-            Adicionar(dezenasIniciais[Random.Shared.Next(dezenasIniciais.Length)]);
+            if (fixos.Length == 0)
+                Adicionar(dezenasIniciais[Random.Shared.Next(dezenasIniciais.Length)]);
+
+            foreach (int fixo in fixos)
+                Adicionar(fixo);
 
             while (jogo.Count < dezenas)
             {
@@ -76,8 +103,7 @@ public class SortearNumerosService
     public static int[] DezenasMaisSorteadas(List<string> historico, int tamanho)
     {
         Dictionary<int, int> frequencia = historico
-            .SelectMany(jogo => jogo.Split('-'))
-            .Select(int.Parse)
+            .SelectMany(Dezenas)
             .CountBy(n => n)
             .ToDictionary();
 
@@ -88,6 +114,51 @@ public class SortearNumerosService
             .Order()];
     }
 
+    /// <summary>
+    /// Retorna as <paramref name="tamanho"/> dezenas que estão há mais concursos sem sair, em ordem crescente.
+    /// O histórico precisa estar do concurso mais antigo para o mais recente.
+    /// </summary>
+    public static int[] DezenasMaisAtrasadas(List<string> historico, int tamanho)
+    {
+        // ultimaVez[n] = posição no histórico do último concurso em que n saiu (-1 se nunca saiu).
+        int[] ultimaVez = new int[61];
+        Array.Fill(ultimaVez, -1);
+
+        for (int i = 0; i < historico.Count; i++)
+            foreach (int dezena in Dezenas(historico[i]))
+                ultimaVez[dezena] = i;
+
+        // Quanto mais antiga a última aparição, mais atrasada a dezena.
+        return [.. Enumerable.Range(1, 60)
+            .OrderBy(n => ultimaVez[n])
+            .ThenBy(n => n)
+            .Take(tamanho)
+            .Order()];
+    }
+
+    /// <summary>
+    /// Diz se o jogo foge dos padrões que muita gente joga (modo MenosPopulares). O jogo precisa:
+    /// ter pelo menos metade das dezenas acima de 31 (fora das datas de aniversário); não ter 3 números seguidos;
+    /// e não ter mais da metade das dezenas na mesma linha do volante, na mesma coluna do volante ou múltiplas de 5.
+    /// </summary>
+    public static bool FogeDosPadroesPopulares(int[] jogo)
+    {
+        int[] ordenado = [.. jogo.Order()];
+        int metade = ordenado.Length / 2;
+
+        bool foraDasDatas = ordenado.Count(n => n > 31) * 2 >= ordenado.Length;
+        bool semTresSeguidos = !Enumerable.Range(0, ordenado.Length - 2).Any(i => ordenado[i + 2] == ordenado[i] + 2);
+
+        // O volante tem 6 linhas de 10 números (01–10, 11–20, ...); cada coluna junta os números com o mesmo final.
+        bool linhasOk = ordenado.CountBy(n => (n - 1) / 10).All(g => g.Value <= metade);
+        bool colunasOk = ordenado.CountBy(n => n % 10).All(g => g.Value <= metade);
+        bool multiplosDe5Ok = ordenado.Count(n => n % 5 == 0) <= metade;
+
+        return foraDasDatas && semTresSeguidos && linhasOk && colunasOk && multiplosDe5Ok;
+    }
+
+    private static IEnumerable<int> Dezenas(string sorteio) => sorteio.Split('-').Select(int.Parse);
+
     // vezesJuntas[a, b] = quantos sorteios tiveram as dezenas a e b ao mesmo tempo.
     private static int[,] ContarPares(List<string> historico)
     {
@@ -95,7 +166,7 @@ public class SortearNumerosService
 
         foreach (string sorteio in historico)
         {
-            int[] dezenas = [.. sorteio.Split('-').Select(int.Parse)];
+            int[] dezenas = [.. Dezenas(sorteio)];
 
             foreach (int a in dezenas)
                 foreach (int b in dezenas)
@@ -106,11 +177,13 @@ public class SortearNumerosService
         return vezesJuntas;
     }
 
-    // Chama gerarJogo até completar a quantidade. Descarta jogos repetidos no lote e jogos que contêm
-    // um resultado já sorteado: com 6 dezenas é o próprio resultado; com mais, alguma das combinações de 6 do jogo.
-    private static List<int[]> GerarJogosIneditos(List<string> historico, int quantidade, Func<int[]> gerarJogo)
+    // Chama gerarJogo até completar a quantidade. Descarta jogos recusados pelo filtro aceitar, jogos repetidos
+    // no lote e jogos que contêm um resultado já sorteado: com 6 dezenas é o próprio resultado; com mais, alguma
+    // das combinações de 6 do jogo.
+    private static List<int[]> GerarJogosIneditos(
+        List<string> historico, int quantidade, Func<int[]> gerarJogo, Func<int[], bool>? aceitar = null)
     {
-        ulong[] sorteados = [.. historico.Select(s => Mascara(s.Split('-').Select(int.Parse)))];
+        ulong[] sorteados = [.. historico.Select(s => Mascara(Dezenas(s)))];
         HashSet<ulong> gerados = [];
         List<int[]> jogos = [];
         int tentativasRestantes = quantidade * 1000;
@@ -119,11 +192,14 @@ public class SortearNumerosService
         {
             if (tentativasRestantes-- == 0)
                 throw new Exception($"Não foi possível montar {quantidade} jogo(s) inédito(s) com essas opções. " +
-                    "Tente menos jogos, menos dezenas por jogo ou outro modo.");
+                    "Tente menos jogos, menos dezenas por jogo, menos números da sorte ou outro modo.");
 
             int[] jogo = [.. gerarJogo().Order()];
-            ulong mascara = Mascara(jogo);
 
+            if (aceitar is not null && !aceitar(jogo))
+                continue;
+
+            ulong mascara = Mascara(jogo);
             bool contemSorteado = sorteados.Any(s => (s & ~mascara) == 0);
 
             if (!contemSorteado && gerados.Add(mascara))

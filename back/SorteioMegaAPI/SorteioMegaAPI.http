@@ -16,4 +16,16 @@ Accept: application/json
 GET {{SorteioMegaAPI_HostAddress}}/api/MegaSena/sortear?quantidade=5&modo=pares
 Accept: application/json
 
+### Cinco jogos com as dezenas mais atrasadas
+GET {{SorteioMegaAPI_HostAddress}}/api/MegaSena/sortear?quantidade=5&modo=atrasadas
+Accept: application/json
+
+### Cinco jogos fugindo dos padrões populares
+GET {{SorteioMegaAPI_HostAddress}}/api/MegaSena/sortear?quantidade=5&modo=menosPopulares
+Accept: application/json
+
+### Três jogos com os números da sorte 7 e 13
+GET {{SorteioMegaAPI_HostAddress}}/api/MegaSena/sortear?quantidade=3&fixos=7&fixos=13
+Accept: application/json
+
 ###

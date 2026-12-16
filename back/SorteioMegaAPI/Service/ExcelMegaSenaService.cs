@@ -21,9 +21,13 @@ public class ExcelMegaSenaService
         }
     }
 
+    /// <summary>
+    /// Lê o histórico e devolve um item por concurso, no formato "04-05-30-33-41-52",
+    /// do concurso mais antigo para o mais recente (o modo Atrasadas depende dessa ordem).
+    /// </summary>
     public static List<string> CaptarInformacoes(byte[] bytes)
     {
-        List<string> historico = [];
+        List<(int Numero, string Dezenas)> concursos = [];
 
         try
         {
@@ -40,8 +44,10 @@ public class ExcelMegaSenaService
                 if (nums.Length != 6 || nums.Any(n => n < 1 || n > 60))
                     continue;
 
+                int numero = concurso.TryGetProperty("concurso", out JsonElement c) && c.TryGetInt32(out int valor) ? valor : 0;
+
                 Array.Sort(nums);
-                historico.Add(string.Join("-", nums.Select(n => n.ToString("00"))));
+                concursos.Add((numero, string.Join("-", nums.Select(n => n.ToString("00")))));
             }
         }
         catch (Exception)
@@ -49,9 +55,9 @@ public class ExcelMegaSenaService
             throw new Exception("Erro ao processar o histórico de sorteios.");
         }
 
-        if (historico.Count == 0)
+        if (concursos.Count == 0)
             throw new Exception("Não foi possível obter o histórico de jogos.");
 
-        return historico;
+        return [.. concursos.OrderBy(c => c.Numero).Select(c => c.Dezenas)];
     }
 }
