@@ -28,11 +28,11 @@ O projeto tem duas partes que trabalham juntas:
 
 Escolha quantos números cada jogo vai ter: de **6 a 20**, como no volante da Caixa. Use os botões **−** e **+** ou digite o número.
 
-Quanto mais números, mais caro o jogo. Os valores estão na [tabela de preços](#7-tabela-de-preços).
+Quanto mais números, mais caro o jogo. Os valores estão na [tabela de preços](#8-tabela-de-preços).
 
 ### 2. Quantidade de jogos
 
-Escolha quantos jogos quer gerar de uma vez: de **1 a 50**.
+Escolha quantos jogos quer gerar: de **1 a 50** por vez, somando todos os grupos (veja o item 4).
 
 ### 3. Como montar os jogos
 
@@ -56,20 +56,29 @@ Com muitas dezenas por jogo, pode não existir a quantidade de jogos pedida que 
 
 > **Importante:** em cada sorteio da Mega-Sena, todas as dezenas têm exatamente a mesma chance de sair. Os modos "Mais sorteadas", "Dezenas atrasadas" e "Pares frequentes" seguem o histórico, mas **não aumentam a chance de ganhar**: um número que saiu muito não fica mais provável, e um número atrasado não está "para sair". O modo "Fugir dos populares" também não muda a chance de acertar; ele só tenta fazer com que, se você acertar, divida o prêmio com menos pessoas.
 
-### 4. Números da sorte (opcional)
+### 4. Misturar grupos de jogos
 
-Logo abaixo dos modos fica o cartão amarelo **Números da sorte**. Marque, no volante, os números que você quer em **todos** os jogos (por exemplo, 07 e 13). O sistema completa o resto de cada jogo usando o modo escolhido. Dá para marcar até um número a menos que as dezenas por jogo: em jogos de 6 dezenas, até 5 números da sorte.
+Dá para gerar, de uma vez, jogos com configurações diferentes. Por exemplo: **3 jogos de 6 dezenas no modo Mais sorteadas** e **2 jogos de 8 dezenas no modo Pares frequentes**.
+
+- Configure o primeiro grupo normalmente (itens 1 a 3) e clique em **Adicionar outro grupo de jogos**.
+- Cada grupo tem sua própria quantidade de jogos, dezenas por jogo e modo. O grupo aberto aparece com as opções; os outros mostram só o resumo (por exemplo, "3 jogos de 6 dezenas · Mais sorteadas"). Clique em **Editar** para abrir outro grupo e na lixeira para removê-lo.
+- Ao gerar, todos os grupos saem juntos num resultado só, separados por um título, e nenhum jogo se repete, nem entre grupos diferentes.
+- O limite de 50 jogos por vez vale para a soma de todos os grupos.
+
+### 5. Números da sorte (opcional)
+
+Logo abaixo dos grupos fica o cartão amarelo **Números da sorte**. Clique nele para abrir o volante e marque os números que você quer em **todos** os jogos (por exemplo, 07 e 13). O sistema completa o resto de cada jogo usando o modo escolhido. Com vários grupos, os números da sorte entram nos jogos de todos eles. Dá para marcar até um número a menos que as dezenas por jogo (do grupo com menos dezenas): em jogos de 6 dezenas, até 5 números da sorte.
 
 Nos jogos gerados, os números da sorte aparecem em amarelo. Se os números escolhidos não combinarem com o modo (por exemplo, marcar 14, 15 e 16 no modo "Fugir dos populares", que não aceita 3 números seguidos), a tela avisa que não foi possível montar os jogos.
 
-### 5. Valor para apostar
+### 6. Valor para apostar
 
-Logo acima do botão de gerar, a tela mostra quanto custaria apostar nos jogos escolhidos **antes de gerar**, por exemplo: `3 jogos de 7 dezenas × R$ 42,00 = R$ 126,00`. O valor muda na hora, conforme você altera as dezenas ou a quantidade.
+Logo acima do botão de gerar, a tela mostra quanto custaria apostar nos jogos escolhidos **antes de gerar**, por exemplo: `3 jogos de 7 dezenas × R$ 42,00 = R$ 126,00`. O valor muda na hora, conforme você altera as dezenas ou a quantidade. Com vários grupos, a tela mostra o valor de cada grupo e o total.
 
-### 6. Gerar e copiar
+### 7. Gerar e copiar
 
-- Clique no botão escuro **Gerar**. O texto dele acompanha a quantidade escolhida, por exemplo "Gerar 5 jogos". A primeira geração pode levar alguns segundos, porque o sistema baixa o histórico de sorteios.
-- Clique em **Copiar jogos** (ou **Copiar jogo**, quando for um só) para copiar tudo, um jogo por linha, assim:
+- Clique no botão escuro **Gerar**. O texto dele acompanha a quantidade escolhida (a soma dos grupos), por exemplo "Gerar 5 jogos". A primeira geração pode levar alguns segundos, porque o sistema baixa o histórico de sorteios.
+- Clique em **Copiar jogos** (ou **Copiar jogo**, quando for um só) para copiar tudo, de todos os grupos, um jogo por linha, assim:
 
   ```
   05 - 12 - 23 - 34 - 45 - 58
@@ -78,9 +87,9 @@ Logo acima do botão de gerar, a tela mostra quanto custaria apostar nos jogos e
 
   Depois é só colar onde quiser (WhatsApp, bloco de notas, e-mail...).
 
-### 7. Tabela de preços
+### 8. Tabela de preços
 
-Abaixo do gerador há uma tabela com o preço de um jogo para cada quantidade de números, de 6 a 20. A linha da quantidade de números escolhida fica destacada.
+Abaixo do gerador há uma tabela com o preço de um jogo para cada quantidade de números, de 6 a 20. As linhas das quantidades de números usadas nos grupos ficam destacadas.
 
 | Números no jogo | Preço do jogo |
 |---:|---:|
@@ -253,7 +262,7 @@ Você abriu o **PowerShell** em vez do **Prompt de Comando**. Abra o terminal pe
 O site de onde vem o histórico de sorteios demorou ou está fora do ar, ou o computador está sem internet. Espere um pouco e clique em **Gerar** de novo.
 
 **A tela mostra `Erro: Não foi possível montar ... jogo(s) inédito(s) com essas opções`**
-Com as opções escolhidas não existem jogos suficientes que respeitem as regras (não conter resultados já sorteados, não se repetir e, no modo **Fugir dos populares**, seguir as condições dele). Isso costuma acontecer com muitas dezenas por jogo, principalmente nos modos **Mais sorteadas** e **Dezenas atrasadas**, ou com números da sorte que não combinam com o modo. Peça menos jogos, menos dezenas por jogo, desmarque algum número da sorte ou troque de modo.
+Com as opções escolhidas não existem jogos suficientes que respeitem as regras (não conter resultados já sorteados, não se repetir e, no modo **Fugir dos populares**, seguir as condições dele). Isso costuma acontecer com muitas dezenas por jogo, principalmente nos modos **Mais sorteadas** e **Dezenas atrasadas**, ou com números da sorte que não combinam com o modo. Peça menos jogos, menos dezenas por jogo, desmarque algum número da sorte ou troque de modo. Com vários grupos, a mensagem começa com o número do grupo que não deu certo (por exemplo, `Grupo 2: ...`).
 
 **Aparece `address already in use` na janela da API**
 Já existe outra janela com a API ligada. Feche as janelas pretas antigas (Ctrl + C) e rode de novo.
@@ -275,12 +284,12 @@ Já havia uma tela ligada em outra janela. Use o endereço que aparecer na mensa
 
 ```
 back/SorteioMegaAPI/
-  Controllers/MegaSenaController.cs   rota GET /api/MegaSena/sortear
+  Controllers/MegaSenaController.cs   rotas GET e POST /api/MegaSena/sortear
   Service/ExcelMegaSenaService.cs     baixa e lê o histórico de sorteios
   Service/SortearNumerosService.cs    regras dos cinco modos de geração e dos números da sorte
   SorteioMegaAPI.http                 exemplos de chamadas à API
 front/megasena-react/
-  src/App.tsx                         tela inteira (opções, valor, jogos, cópia e tabela de preços)
+  src/App.tsx                         tela inteira (grupos, opções, valor, jogos, cópia e tabela de preços)
 ```
 
 ### Rodando pelo Visual Studio
@@ -289,9 +298,16 @@ Abra `back/SorteioMegaSenaAPI.slnx`, escolha o perfil **https** e aperte **F5**.
 
 ### API
 
-`GET https://localhost:7119/api/MegaSena/sortear?quantidade=5&dezenas=7&modo=maisSorteadas&fixos=7&fixos=13`
+A API tem duas formas de pedir jogos, na mesma rota `/api/MegaSena/sortear`:
 
-Com a API ligada, abra **https://localhost:7119/swagger** no navegador para ver a rota e testá-la sem a tela (botão **Try it out**). Essa página só existe no ambiente de desenvolvimento, que é o usado pelo `dotnet run --launch-profile https` e pelo F5 do Visual Studio. O arquivo `back/SorteioMegaAPI/SorteioMegaAPI.http` traz exemplos prontos para rodar no Visual Studio ou no VS Code (com a extensão REST Client).
+- **GET**: um único grupo de jogos, com as opções na própria URL. Bom para testar no navegador.
+- **POST**: vários grupos de uma vez, cada um com sua quantidade, dezenas e modo. É o que a tela usa.
+
+Com a API ligada, abra **https://localhost:7119/swagger** no navegador para ver as rotas e testá-las sem a tela (botão **Try it out**). Essa página só existe no ambiente de desenvolvimento, que é o usado pelo `dotnet run --launch-profile https` e pelo F5 do Visual Studio. O arquivo `back/SorteioMegaAPI/SorteioMegaAPI.http` traz exemplos prontos para rodar no Visual Studio ou no VS Code (com a extensão REST Client).
+
+#### GET: um grupo
+
+`GET https://localhost:7119/api/MegaSena/sortear?quantidade=5&dezenas=7&modo=maisSorteadas&fixos=7&fixos=13`
 
 Parâmetros (opcionais):
 
@@ -305,13 +321,45 @@ Parâmetros (opcionais):
   - `menosPopulares`: dezenas ao acaso, aceitando só jogos com pelo menos metade das dezenas acima de 31, sem 3 números seguidos e com no máximo metade das dezenas na mesma linha do volante, na mesma coluna (mesmo final) ou múltiplas de 5.
 - `fixos`: números da sorte, de 1 a 60, que entram em todos os jogos; o modo completa o resto. Repita o parâmetro para cada número (`fixos=7&fixos=13`). No máximo uma dezena a menos que `dezenas`; acima disso, ou fora de 1 a 60, responde `400`.
 
-Nenhum jogo gerado contém um resultado já sorteado (todas as suas combinações de 6 são inéditas) nem repete outro jogo do mesmo lote. Se não for possível montar a quantidade pedida com essas regras, responde `500` com a mensagem `Erro: Não foi possível montar ...`. Exemplo de resposta no modo `maisSorteadas`:
+Exemplo de resposta no modo `maisSorteadas`:
 
 ```json
 {
   "jogos": [[5, 10, 23, 33, 37, 53], [4, 11, 16, 30, 35, 44]],
-  "grupoDezenas": [4, 5, 10, 11, 16, 17, 23, 27, 28, 30, 32, 33, 34, 35, 37, 38, 42, 43, 44, 53]
+  "dezenasDoModo": [4, 5, 10, 11, 16, 17, 23, 27, 28, 30, 32, 33, 34, 35, 37, 38, 42, 43, 44, 53]
 }
 ```
 
-`grupoDezenas` traz as 20 dezenas usadas nos modos `maisSorteadas` e `atrasadas`; nos outros vem `null`.
+`dezenasDoModo` traz as 20 dezenas usadas nos modos `maisSorteadas` e `atrasadas`; nos outros vem `null`.
+
+#### POST: vários grupos
+
+`POST https://localhost:7119/api/MegaSena/sortear` com o corpo em JSON:
+
+```json
+{
+  "grupos": [
+    { "quantidade": 3, "dezenas": 6, "modo": "maisSorteadas" },
+    { "quantidade": 2, "dezenas": 8, "modo": "pares" }
+  ],
+  "fixos": [7, 13]
+}
+```
+
+- `grupos`: pelo menos um. Cada grupo aceita os mesmos valores de `quantidade`, `dezenas` e `modo` do GET (`modo` é opcional, padrão `aleatorio`). A soma das quantidades vai até 50.
+- `fixos` (opcional): números da sorte, que entram nos jogos de todos os grupos. No máximo uma dezena a menos que o grupo com menos dezenas.
+
+Valores inválidos respondem `400`; com mais de um grupo, a mensagem diz qual (por exemplo, `Grupo 2: As dezenas por jogo devem estar entre 6 e 20.`). A resposta traz um item por grupo, na ordem pedida:
+
+```json
+{
+  "grupos": [
+    { "quantidade": 3, "dezenas": 6, "modo": "maisSorteadas", "jogos": [[7, 10, 13, 33, 37, 53], ...], "dezenasDoModo": [4, 5, 10, ...] },
+    { "quantidade": 2, "dezenas": 8, "modo": "pares", "jogos": [[7, 10, 13, 23, 33, 34, 37, 53], ...], "dezenasDoModo": null }
+  ]
+}
+```
+
+#### Regras que valem para as duas formas
+
+Nenhum jogo gerado contém um resultado já sorteado (todas as suas combinações de 6 são inéditas) nem repete outro jogo da mesma geração, mesmo de outro grupo. Se não for possível montar a quantidade pedida com essas regras, responde `500` com a mensagem `Erro: Não foi possível montar ...` (no POST com vários grupos, precedida do grupo, como `Erro: Grupo 1: Não foi possível montar ...`).

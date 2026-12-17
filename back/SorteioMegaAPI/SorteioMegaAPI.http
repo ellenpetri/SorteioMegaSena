@@ -28,4 +28,17 @@ Accept: application/json
 GET {{SorteioMegaAPI_HostAddress}}/api/MegaSena/sortear?quantidade=3&fixos=7&fixos=13
 Accept: application/json
 
+### Vários grupos de uma vez: 3 jogos de 6 dezenas (Mais sorteadas) e 2 de 8 dezenas (Pares frequentes), com o 7 em todos
+POST {{SorteioMegaAPI_HostAddress}}/api/MegaSena/sortear
+Content-Type: application/json
+Accept: application/json
+
+{
+  "grupos": [
+    { "quantidade": 3, "dezenas": 6, "modo": "maisSorteadas" },
+    { "quantidade": 2, "dezenas": 8, "modo": "pares" }
+  ],
+  "fixos": [7]
+}
+
 ###
